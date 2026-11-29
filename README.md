@@ -1,0 +1,65 @@
+# ComfyUI TPE H3 Toolkit
+
+Four nodes that sit alongside the **DaSiWa MiniMax H3 Director** workflow.
+
+| Node | What it does |
+|---|---|
+| 📥 **CivitAI LoRA Fetch** | Paste CivitAI links → the LoRA downloads into `models/loras/<subfolder>`, shows up in the LoRA chooser and is added (switched on) to the Power Lora Loader. Its trigger words are saved next to the file. Sits in front of the LoRA loader, so on a fresh instance a queued run re-downloads anything missing first. |
+| 🎬 **H3 Look & Camera** | Camera moves, shot size, camera height, lens, capture format, light, colour grade, texture and edit rhythm — plus a library of directors, films, photographers and genres. *"In the style of Wes Anderson's Moonrise Kingdom"* becomes concrete, renderable description (Super 16mm grain, mustard/khaki/faded-red palette, symmetrical centred frames, level lateral trucks…). Names never reach the prompt: H3 renders what is described, not what is named. |
+| ✍️ **H3 Prompt Finisher** | Last stop before the Director Guide. Adds the trigger words of every LoRA that is switched on, the look (when set to *Add when queued*) and a face-detail sentence on wide shots — each in the right section of the H3 prompt (before `[Shot 1]` in the description). Shows the final prompt on the node. |
+| 👤 **H3 Face Refine (wide shots)** | Tracks the face, crops it so it fills a 512–768 px canvas, re-renders that crop with H3 (with the Director's reference pictures in REF2VA and the soundtrack locked so the mouth keeps sync) and pastes it back with a feathered mask. If anything fails it returns the original frames and says why — it never throws away a finished render. |
+
+## Install (vast.ai)
+
+1. Upload `ComfyUI-TPE-H3-Toolkit.zip` and `install_vast.sh` to the instance (JupyterLab file browser → `/workspace`).
+2. Terminal: `bash install_vast.sh`
+3. Restart ComfyUI and reload the browser tab.
+
+The script also installs [ComfyUI-H3-FaceRefine](https://github.com/Carasibana/ComfyUI-H3-FaceRefine) (face tracking), its Python packages, and `face_yolov8m.pt`. Add `TPE_INSTALL_INSIGHTFACE=1` in front of the command if you want *Same person throughout* tracking for crowd scenes.
+
+## CivitAI API key
+
+Click **🔑 Set CivitAI API key** on the fetch node, or set `CIVITAI_TOKEN` in your vast.ai template's environment (it wins, and every new instance gets it). The key is kept in `ComfyUI/user/tpe_h3/civitai_key.txt` (owner-only) and is **never** written into a workflow or into the metadata of your videos. It is only ever sent to civitai.com / civitai.red — never to the file-storage host a download redirects to. Mature (civitai.red) models need the key.
+
+Links can be model pages, version links, download links or AIR ids:
+
+```
+https://civitai.com/models/12345/some-lora?modelVersionId=67890
+https://civitai.red/models/12345 | 0.8        ← strength for the Power Lora Loader
+civitai:12345@67890
+```
+
+A page link without a version takes the newest version and stays pinned to it on this instance. Downloads resume if interrupted and are checked against CivitAI's SHA-256.
+
+## Trigger words
+
+The Prompt Finisher reads the LoRAs that are **on** in the queued graph (Power Lora Loader and core LoRA loaders; bypassed loaders do not count) and finds their words in this order: rgthree's info file (edit words there via the ⓘ in the Power Lora Loader), `.civitai.info`, LoRA Manager's `.metadata.json`, then a one-off CivitAI lookup by file hash (saved next to the file). `max_triggers_per_lora` keeps prompts tidy; `trigger_overrides` lets you set or silence words per LoRA:
+
+```
+skater = sk8rgirl, rim light
+motion_booster = -
+```
+
+## Look & Camera with Prompt Forge
+
+- **Prompt Forge drafts** (default): when you click *Generate* in Forge, the look is added to the brief and the writer weaves it into the style sentence and every shot.
+- **Add when queued**: for prompts you write by hand — the Finisher puts the look before `[Shot 1]` at run time.
+- Typing *in the style of …* straight into the Forge idea works too: library names are expanded; unknown names are passed to the writer with an instruction to describe the look concretely and never write the name.
+- **✨ Expand with LLM** fills `edited_look` for a reference that is not in the library, using the same models as Prompt Forge.
+- Add your own looks in `ComfyUI/user/tpe_h3/looks_custom.json` (a JSON list, same keys as `tpe_h3/looks_data.py`).
+
+## Face fidelity in wide shots — what helps most
+
+1. **Resolution.** H3's native size is a 768 px short side (~1 MP). At 480p a head in a wide shot is a few dozen pixels — no model can draw a face there. Use *Native (ShortEdge 768px)* in the Director for wide shots.
+2. **A clean face reference.** In REF2VA, give each person a head-and-shoulders crop as well as any full-body picture, and describe the face (eyes, brows, lips, marks) in the subject definition. Restate the face at every cut.
+3. **Face Refine** for what is left. Defaults: denoise 0.40 on the smallest faces, 35 % of that on faces that are already big, 4 steps with your turbo setup, cut detection on. It roughly doubles render time.
+
+## Credits
+
+Face tracking, per-frame denoise and stitch-back are [ComfyUI-H3-FaceRefine](https://github.com/Carasibana/ComfyUI-H3-FaceRefine) by Carasibana, called through ComfyUI's node registry. Prompt Forge, the Director and the LLM backends are [ComfyUI-DaSiWa-Nodes](https://github.com/darksidewalker/ComfyUI-DaSiWa-Nodes). Power Lora Loader is [rgthree-comfy](https://github.com/rgthree/rgthree-comfy).
+
+## Tests
+
+```
+cd ComfyUI && COMFYUI_DIR=$PWD python -m pytest custom_nodes/ComfyUI-TPE-H3-Toolkit/tests
+```

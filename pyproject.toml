@@ -1,0 +1,11 @@
+[project]
+name = "comfyui-tpe-h3-toolkit"
+description = "CivitAI LoRA fetch with trigger words, Look & Camera style library for Prompt Forge, an H3 prompt finisher and face refinement for wide shots - for the DaSiWa MiniMax H3 Director."
+version = "1.0.0"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.comfy]
+PublisherId = "tpe"
+DisplayName = "TPE H3 Toolkit"
