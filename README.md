@@ -47,6 +47,7 @@ motion_booster = -
 - Typing *in the style of …* straight into the Forge idea works too: library names are expanded; unknown names are passed to the writer with an instruction to describe the look concretely and never write the name.
 - **✨ Expand with LLM** fills `edited_look` for a reference that is not in the library, using the same models as Prompt Forge.
 - Add your own looks in `ComfyUI/user/tpe_h3/looks_custom.json` (a JSON list, same keys as `tpe_h3/looks_data.py`).
+- **Thinking models (Qwen3.8-27B and other Qwen3.x hybrids).** These think before answering by default. Through Forge's local GGUF loader that thinking used up the whole answer allowance, so Forge reported *"no ===SEGMENT: markers"*. The toolkit switches thinking off for models whose chat template supports it (the same thing Forge already does for Ollama). Set `TPE_ALLOW_LLM_THINKING=1` to keep thinking on.
 
 ## Face fidelity in wide shots — what helps most
 
