@@ -512,7 +512,7 @@ REFERENCES = [
     {"id": "the_shining", "kind": "film", "name": "The Shining", "parent": "kubrick",
      "aliases": ["the shining", "overlook hotel"],
      "framing": "Endless symmetrical hotel corridors with bold geometric carpet patterns, the vanishing point dead centre.",
-     "camera": "The camera glides low behind a moving subject at a child's height, gliding through the corridors without a bump.",
+     "camera": "The camera glides low behind a moving subject at waist height, through the corridors without a bump.",
      "grade": "Warm amber-orange interiors against cold snow-blue exteriors, blood-red accents."},
     {"id": "barry_lyndon", "kind": "film", "name": "Barry Lyndon", "parent": "kubrick",
      "aliases": ["barry lyndon"],

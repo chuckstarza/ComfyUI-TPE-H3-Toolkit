@@ -20,7 +20,8 @@ NO_PRESET = "None"
 
 FORGE_RULE = ("If the idea names a director, film, cinematographer, photographer or painter as a style "
               "reference, translate that look into concrete framing, camera movement, lens, light, palette and "
-              "texture, and never write the name itself.")
+              "texture, and never write the name itself. Take only the look: none of the reference's "
+              "characters, story or cast.")
 
 
 def _norm(text: str) -> str:
@@ -202,6 +203,7 @@ EXPAND_SYSTEM = (
     "is described, never what is named. Convert the style reference you are given into concrete, "
     "observable visual description. Never write the name of any director, film, cinematographer, "
     "photographer, painter, studio or brand. No mood or judgement words; describe things that can be seen. "
+    "Describe the image and the camera only, never the people in the reference or their ages. "
     "Answer with exactly these lines and nothing else, each one or two full sentences:\n"
     "FORMAT: capture medium and how it looks (grain, sharpness, flare)\n"
     "GRADE: the palette as named colours and contrast\n"

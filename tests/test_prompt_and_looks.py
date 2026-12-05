@@ -117,8 +117,12 @@ def test_library_has_no_names_or_music_words_in_prompt_text():
         "Life", "Tree", "Translation", "Lost", "Children", "Grand", "Hotel", "Shining", "Express", "Kingdom",
         "Runner", "Blade", "Club", "Fight", "Road", "Fury", "Commercial", "Wave", "Noir", "Dogme", "Midsommar",
         "Oldboy", "Video", "Music", "Horror", "Twilight", "Seven"}
+    # a look describes the camera and the image, never the age of the people in it
+    young = re.compile(r"\b(child|children|child's|kid|kids|boy|boys|girl|girls|teen|teens|teenage|teenager|"
+                       r"young|youthful|minor|baby|infant|toddler|schoolgirl|schoolboy)\b", re.I)
     for t in texts:
         assert not music.search(t), t
+        assert not young.search(t), t
         for n in names:
             assert n not in t, (n, t)
     for key, opts in D.OPTIONS.items():
