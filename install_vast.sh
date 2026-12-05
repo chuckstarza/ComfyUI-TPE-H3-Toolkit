@@ -99,5 +99,23 @@ else
   echo "or add CIVITAI_TOKEN=<your key> to your vast.ai template's environment so every new instance has it."
 fi
 
+# ── 5. The workflow, into ComfyUI's Workflows list ───────────────────────────────
+say "Workflow"
+WF_DIR="$COMFY/user/default/workflows"
+mkdir -p "$WF_DIR"
+for src in "$TARGET"/workflows/*.json; do
+  [ -f "$src" ] || continue
+  dest="$WF_DIR/$(basename "$src")"
+  if [ -f "$dest" ] && cmp -s "$src" "$dest"; then
+    echo "$(basename "$src") - already up to date"
+    continue
+  fi
+  if [ -f "$dest" ]; then  # keep any edits saved under the same name
+    keep="${dest%.json} (before update $(date +%Y-%m-%d_%H%M)).json"
+    mv "$dest" "$keep" && echo "your previous copy was kept as: $(basename "$keep")"
+  fi
+  cp "$src" "$dest" && echo "$(basename "$src") - added to the Workflows list"
+done
+
 say "Done. Restart ComfyUI, then reload the browser tab."
 echo "On vast.ai: Instance Portal -> ComfyUI -> restart, or:  supervisorctl restart comfyui"

@@ -17,6 +17,14 @@ Four nodes that sit alongside the **DaSiWa MiniMax H3 Director** workflow.
 
 The script also installs [ComfyUI-H3-FaceRefine](https://github.com/Carasibana/ComfyUI-H3-FaceRefine) (face tracking), its Python packages, and `face_yolov8m.pt`. Add `TPE_INSTALL_INSIGHTFACE=1` in front of the command if you want *Same person throughout* tracking for crowd scenes.
 
+### The workflow
+
+`workflows/MiniMaxH3_MythicAlchemy_vast_TPE.json` is the MythicAlchemy H3 workflow with the toolkit wired in. The installer copies it into ComfyUI's **Workflows** list (if you saved your own edits under the same name, your copy is kept with *(before update …)* in its name). To have a vast.ai template download it directly, use:
+
+```
+https://raw.githubusercontent.com/chuckstarza/ComfyUI-TPE-H3-Toolkit/main/workflows/MiniMaxH3_MythicAlchemy_vast_TPE.json
+```
+
 ## CivitAI API key
 
 Click **🔑 Set CivitAI API key** on the fetch node, or set `CIVITAI_TOKEN` in your vast.ai template's environment (it wins, and every new instance gets it). The key is kept in `ComfyUI/user/tpe_h3/civitai_key.txt` (owner-only) and is **never** written into a workflow or into the metadata of your videos. It is only ever sent to civitai.com / civitai.red — never to the file-storage host a download redirects to. Mature (civitai.red) models need the key.
