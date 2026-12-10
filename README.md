@@ -67,6 +67,8 @@ When a Forge idea (or a shot box) has someone's clothing, look or material chang
 - a new stage in every shot (no repeated shots), an extreme close-up first, and the change finished with time to spare: the last shot names every part of the end look in the reference's own words
 - hands placed in frame at the start of each shot so nothing appears from nowhere, and only one person in frame when she becomes someone else
 
+**Two labelled characters** (one person turning into another): the toolkit works out which picture is the start and which is the end (whoever comes after *into*, else the higher character number). A picture note that is empty or just a name (*sara*) is replaced with a proper keep note — the start look only for the first, everything the change ends in for the second — because in labelled-picture mode those notes become the retention lines H3 follows. Notes you actually wrote are left alone.
+
 Type *transformation* anywhere in the idea to force the rules on. Set `TPE_TRANSFORM_RULES=0` in the template's environment to switch them off. For the best result, crop the face picture so the outfit being replaced is not in it — a picture beats any text.
 
 ## Face fidelity in wide shots — what helps most

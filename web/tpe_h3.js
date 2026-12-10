@@ -288,14 +288,26 @@ async function augmentForge(options) {
   if (!idea && !hasShots) return options; // an empty continuation idea means "continue naturally" - leave it
   const lookNode = graphNodes().find(n => isType(n, LOOK) && (n.mode ?? 0) === 0 && USE_FORGE.includes(W(n, "use_in")?.value));
   const shotBriefs = Array.isArray(body.shot_briefs) ? body.shot_briefs.map(s => String(s || "")) : [];
-  const r = await call("/tpe_h3/look/compose", { settings: lookNode ? lookSettings(lookNode) : {}, brief: idea, shot_briefs: shotBriefs });
+  const refs = Array.isArray(body.references) ? body.references : [];
+  const refSummary = refs.map(x => ({ kind: x?.kind, easy_role: x?.easy_role, picture_kinds: x?.picture_kinds, who: x?.who, keep: x?.keep, instructions: x?.instructions }));
+  const r = await call("/tpe_h3/look/compose", { settings: lookNode ? lookSettings(lookNode) : {}, brief: idea, shot_briefs: shotBriefs, references: refSummary });
   const parts = [];
   if (r.forge_block) parts.push(r.forge_block);
+  if (r.names_line) parts.push(r.names_line);
   if (r.transform_block) parts.push(r.transform_block);
+  // Transformations between two labelled characters: empty or name-only notes become
+  // "the start look" / "everything the change ends in", so the retention lines say what to keep.
+  for (const [i, note] of Object.entries(r.notes || {})) {
+    const ref = refs[Number(i)];
+    if (ref && typeof ref === "object") Object.assign(ref, note);
+  }
   parts.push(r.rule);
   body.brief = [idea, ...parts].filter(Boolean).join("\n\n");
   if (r.forge_block) toast("info", "🎬 Look & Camera sent to Forge", r.matched?.length ? `Style: ${r.matched.join(", ")}` : "");
-  if (r.transform_block) toast("info", "🧬 Transformation rules sent to Forge", "Tip: crop the face picture so the old outfit is not in it.");
+  if (r.transform_block) toast("info", "🧬 Transformation rules sent to Forge", Object.keys(r.notes || {}).length
+    ? "Start and end pictures set from your labels." : "Tip: crop the face picture so the old outfit is not in it.");
+  if (r.transform_block && Number(body.duration) > 10)
+    toast("warn", "Long clip for a transformation", `${body.duration} s: H3 tends to invent shots to fill it. 8-10 s, or two clips, holds the change better.`);
   return { ...options, body: JSON.stringify(body) };
 }
 

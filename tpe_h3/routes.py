@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 
-from . import civitai, looks
+from . import civitai, looks, transform
 from .common import find_module, log
 
 
@@ -95,8 +95,11 @@ def register() -> None:
         data = await body(request)
         try:
             shots = data.get("shot_briefs")
-            return web.json_response(looks.compose(data.get("settings") or {}, str(data.get("brief") or ""),
-                                                   shots if isinstance(shots, list) else None))
+            brief = str(data.get("brief") or "")
+            result = looks.compose(data.get("settings") or {}, brief, shots if isinstance(shots, list) else None)
+            if result.get("transform_block"):
+                result.update(transform.prepare_references(brief, data.get("references")))
+            return web.json_response(result)
         except Exception as exc:
             return web.json_response({"error": str(exc)}, status=500)
 
