@@ -98,10 +98,16 @@ def register() -> None:
             brief = str(data.get("brief") or "")
             result = looks.compose(data.get("settings") or {}, brief, shots if isinstance(shots, list) else None)
             if result.get("transform_block"):
-                result.update(transform.prepare_references(brief, data.get("references")))
+                result.update(transform.prepare_forge(brief, data.get("references"), data.get("duration"),
+                                                      data.get("shots")))
             return web.json_response(result)
         except Exception as exc:
             return web.json_response({"error": str(exc)}, status=500)
+
+    @routes.post("/tpe_h3/transform/check")
+    async def transform_check(request):
+        data = await body(request)
+        return web.json_response({"warnings": transform.check_prompt(str(data.get("prompt") or "")[:60000])})
 
     @routes.get("/tpe_h3/look/models")
     async def models(request):

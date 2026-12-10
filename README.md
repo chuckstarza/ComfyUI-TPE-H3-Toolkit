@@ -71,6 +71,8 @@ When a Forge idea (or a shot box) has someone's clothing, look or material chang
 
 **Two labelled characters** (one person turning into another): the toolkit works out which picture is the start and which is the end (whoever comes after *into*, else the higher character number). A picture note that is empty or just a name (*sara*) is replaced with a proper keep note — the start look only for the first, everything the change ends in for the second — because in labelled-picture mode those notes become the retention lines H3 follows. Notes you actually wrote are left alone.
 
+**A stage plan** goes with the rules: one target per shot at evenly spaced times (outfit, then body and hair, then face), with the change complete 1.5 s before the end. If Shots is on *Auto*, a transformation uses 3 shots, or 4 for clips over 12 s — so the workflow's default 20 s clip gets four 5-second stages. When the draft comes back, the toolkit checks it and warns if shots repeat or the change never finishes, so you can regenerate before a long render.
+
 Type *transformation* anywhere in the idea to force the rules on. Set `TPE_TRANSFORM_RULES=0` in the template's environment to switch them off. For the best result, crop the face picture so the outfit being replaced is not in it — a picture beats any text.
 
 ## Face fidelity in wide shots — what helps most

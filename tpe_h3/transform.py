@@ -20,6 +20,8 @@ import difflib
 import os
 import re
 
+from .prompt_inject import description_span
+
 _DETECT = re.compile(
     r"""(?ix)
     \b(?:transform\w*|morph(?:s|ed|ing)?|metamorphos\w*|shape-?shift\w*)\b
@@ -164,4 +166,158 @@ def prepare_references(brief: str, references) -> dict:
         return f"{words[at]} is Character {num}" if at >= 0 else f"Character {num}"  # the idea's own spelling
     out["names_line"] = (f"Who is who: {who(start)} - how she looks at the start. {who(end)} - "
                          f"the look the change ends in, not a second person in the scene.")
+    return out
+
+
+# ── Stage plan: what each shot reaches ─────────────────────────────────────────
+# Small writers given rules alone wrote shot after shot of "starting to change"
+# and never finished. A plan with a target per shot, at set times, fixes that.
+
+_PERSON_STAGES = {
+    1: ["the first surge hits at the starting point; the outfit converts outward from there, then her build "
+        "reshapes, then her hair, then her face, feature by feature"],
+    2: ["the first surge hits at the starting point; by the end of this shot the whole outfit has converted "
+        "and her build has reshaped",
+        "her hair colour rises from the roots and the hair finishes lengthening; then her face changes, "
+        "feature by feature"],
+    3: ["the first surge hits at the starting point; by the end of this shot the outfit has converted from "
+        "there across about a third of her",
+        "the rest of the outfit converts and her build reshapes; her hair colour starts rising from the roots. "
+        "By the end of this shot the outfit is complete",
+        "the hair finishes, then her face changes, feature by feature"],
+    4: ["the first surge hits at the starting point; by the end of this shot the outfit has converted from "
+        "there across about a third of her",
+        "the rest of the outfit converts; by the end of this shot it is complete",
+        "her build reshapes and her hair colour rises from the roots as the hair lengthens; by the end of this "
+        "shot the hair is finished",
+        "her face changes, feature by feature"],
+    5: ["the first surge hits at the starting point and the outfit starts converting there",
+        "the outfit converts across the rest of her; by the end of this shot it is complete",
+        "her build reshapes; by the end of this shot her body is finished",
+        "her hair colour rises from the roots and the hair lengthens; by the end of this shot it is finished",
+        "her face changes, feature by feature"],
+}
+
+_CLOTHES_STAGES = {
+    1: ["the first surge hits at the starting point and the change converts outward across her, the edges "
+        "and hems last"],
+    2: ["the first surge hits at the starting point; by the end of this shot about half the outfit has converted",
+        "the rest converts, the edges, hems and fastenings last"],
+    3: ["the first surge hits at the starting point; by the end of this shot about a third has converted",
+        "the change converts across her torso and arms; by the end of this shot only the legs, edges and hems "
+        "are left",
+        "the last parts convert, the edges, hems and fastenings last"],
+    4: ["the first surge hits at the starting point and converts the area around it",
+        "the change converts across her torso",
+        "the change converts down her arms and legs",
+        "the edges, hems and fastenings convert last"],
+    5: ["the first surge hits at the starting point and converts the area around it",
+        "the change converts across her torso",
+        "the change converts down her arms",
+        "the change converts down her legs",
+        "the edges, hems and fastenings convert last"],
+}
+
+
+def pick_shots(duration) -> int:
+    """Shots for a transformation when the Shots setting is Auto."""
+    try:
+        return 4 if float(duration) > 12 else 3
+    except (TypeError, ValueError):
+        return 3
+
+
+def _stamp(seconds: float) -> str:
+    seconds = round(seconds * 2) / 2  # half-second steps
+    return f"{int(seconds // 60):02d}:{seconds % 60:06.3f}"
+
+
+def stage_plan(duration, shots, person_change: bool) -> str:
+    """One target per shot, at evenly spaced times, ending with the change complete."""
+    try:
+        n = max(1, min(5, int(shots)))
+    except (TypeError, ValueError):
+        n = 3
+    try:
+        total = float(duration)
+    except (TypeError, ValueError):
+        total = 0.0
+    stages = (_PERSON_STAGES if person_change else _CLOTHES_STAGES)[n]
+    end_look = ("she is completely the look she ends with, every part of it named as its description gives it"
+                if person_change else "every part of the new outfit is in place, each named")
+    lines = ["Stage plan - follow it exactly. Each shot reaches its own target, and no two shots describe "
+             "the same stage:"]
+    for i, stage in enumerate(stages):
+        if total > 0:
+            start = total * i / n
+            when = "from the start" if i == 0 else f"at {_stamp(start)}"
+        else:
+            when = "first" if i == 0 else "next"
+        line = f"[Shot {i + 1}] {when}: {stage}"
+        if i == n - 1:
+            finish = f"by {_stamp(max(total - 1.5, total * (n - 1) / n + 0.5))}" if total > 0 else "before the end"
+            line += f"; {finish} it is complete - {end_look} - and the change halts; then her body gives out and " \
+                    "her breathing slows until the end"
+        lines.append(line + ".")
+    return "\n".join(lines)
+
+
+# ── Checking what the writer sent back ─────────────────────────────────────────
+
+_SHOT_SPLIT = re.compile(r"\[Shot\s+(\d+)\]", re.I)
+_FINISHED = re.compile(r"(?i)\b(?:halts?|halted|complete|completed|finished|fully formed)\b")
+
+
+def _words(text: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z']{3,}", text.lower())}
+
+
+def check_prompt(prompt: str) -> list[str]:
+    """Plain-language warnings about a drafted transformation prompt, or []."""
+    text = prompt or ""
+    span = description_span(text)  # only the shots: retention and sound lines also say "[Shot 4]"
+    if span:
+        text = text[span[0]:span[1]]
+    marks = list(_SHOT_SPLIT.finditer(text))
+    if not marks:
+        return []
+    end = len(text)
+    shots = []
+    for i, m in enumerate(marks):
+        stop = marks[i + 1].start() if i + 1 < len(marks) else end
+        shots.append((int(m.group(1)), text[m.end():stop]))
+    warnings = []
+    repeats = []
+    for j in range(1, len(shots)):
+        wj = _words(shots[j][1])
+        for i in range(j):
+            wi = _words(shots[i][1])
+            if wi and wj and len(wi & wj) / len(wi | wj) >= 0.6:
+                repeats.append(shots[j][0])
+                break
+    if repeats:
+        listed = ", ".join(str(n) for n in repeats)
+        warnings.append(f"The writer repeated itself: shot{'s' if len(repeats) > 1 else ''} {listed} "
+                        f"{'are' if len(repeats) > 1 else 'is'} near-copies of an earlier shot. Regenerate before you queue.")
+    if not _FINISHED.search(shots[-1][1]):
+        warnings.append("The change never finishes: the last shot does not say it is complete. "
+                        "Regenerate before you queue.")
+    return warnings
+
+
+def _picked_shots(shots) -> int | None:
+    try:
+        n = int(shots)
+    except (TypeError, ValueError):
+        return None
+    return n if n > 0 else None
+
+
+def prepare_forge(brief: str, references, duration, shots) -> dict:
+    """Everything the Forge hook adds for a transformation besides the rules: the picture notes,
+    who is who, the Shots count when it was left on Auto, and the stage plan."""
+    out = prepare_references(brief, references)
+    picked = _picked_shots(shots)
+    out["shots_set"] = None if picked else pick_shots(duration)
+    out["stage_plan"] = stage_plan(duration, picked or out["shots_set"], person_change=bool(out["names_line"]))
     return out

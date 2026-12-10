@@ -12,9 +12,9 @@ const USE_FORGE = ["Prompt Forge drafts", "Both"];
 
 const rawFetch = api.fetchApi.bind(api);
 
-function toast(severity, summary, detail = "") {
+function toast(severity, summary, detail = "", life = 4500) {
   try {
-    if (app.extensionManager?.toast?.add) { app.extensionManager.toast.add({ severity, summary, detail, life: 4500 }); return; }
+    if (app.extensionManager?.toast?.add) { app.extensionManager.toast.add({ severity, summary, detail, life }); return; }
   } catch { /* fall through */ }
   console.log(`[TPE H3] ${summary} ${detail}`);
 }
@@ -290,11 +290,15 @@ async function augmentForge(options) {
   const shotBriefs = Array.isArray(body.shot_briefs) ? body.shot_briefs.map(s => String(s || "")) : [];
   const refs = Array.isArray(body.references) ? body.references : [];
   const refSummary = refs.map(x => ({ kind: x?.kind, easy_role: x?.easy_role, picture_kinds: x?.picture_kinds, who: x?.who, keep: x?.keep, instructions: x?.instructions }));
-  const r = await call("/tpe_h3/look/compose", { settings: lookNode ? lookSettings(lookNode) : {}, brief: idea, shot_briefs: shotBriefs, references: refSummary });
+  const r = await call("/tpe_h3/look/compose", { settings: lookNode ? lookSettings(lookNode) : {}, brief: idea, shot_briefs: shotBriefs,
+    references: refSummary, duration: body.duration, shots: body.shots });
   const parts = [];
   if (r.forge_block) parts.push(r.forge_block);
   if (r.names_line) parts.push(r.names_line);
   if (r.transform_block) parts.push(r.transform_block);
+  if (r.stage_plan) parts.push(r.stage_plan);
+  // Shots left on Auto: a transformation needs a fixed count for its stage plan.
+  if (r.shots_set) body.shots = r.shots_set;
   // Transformations between two labelled characters: empty or name-only notes become
   // "the start look" / "everything the change ends in", so the retention lines say what to keep.
   for (const [i, note] of Object.entries(r.notes || {})) {
@@ -306,22 +310,41 @@ async function augmentForge(options) {
   if (r.forge_block) toast("info", "🎬 Look & Camera sent to Forge", r.matched?.length ? `Style: ${r.matched.join(", ")}` : "");
   if (r.transform_block) toast("info", "🧬 Transformation rules sent to Forge", Object.keys(r.notes || {}).length
     ? "Start and end pictures set from your labels." : "Tip: crop the face picture so the old outfit is not in it.");
-  if (r.transform_block && Number(body.duration) > 10)
-    toast("warn", "Long clip for a transformation", `${body.duration} s: H3 tends to invent shots to fill it. 8-10 s, or two clips, holds the change better.`);
-  return { ...options, body: JSON.stringify(body) };
+  if (r.shots_set) toast("info", "🧬 Shots set for the transformation", `Shots was on Auto - using ${r.shots_set}, one stage of the change each.`);
+  if (r.transform_block && Number(body.duration) > 20)
+    toast("warn", "Long clip for a transformation", `${body.duration} s: past 20 s H3 tends to invent shots to fill it. 20 s or less, or two clips, holds the change better.`);
+  return { ...options, body: JSON.stringify(body), __tpeTransform: Boolean(r.transform_block) };
+}
+
+// After a transformation draft comes back: say plainly if the writer looped or never finished the change,
+// so it is regenerated before a long render rather than after.
+async function checkForgeDraft(res) {
+  try {
+    if (!res?.ok) return;
+    const data = await res.clone().json();
+    const prompt = data?.simple_prompt || data?.prompt || "";
+    if (!prompt) return;
+    const { warnings = [] } = await call("/tpe_h3/transform/check", { prompt });
+    for (const w of warnings) toast("warn", "🧬 Check this draft", w, 12000);
+  } catch (e) { console.warn("[TPE H3] draft check skipped:", e); }
 }
 
 if (!api.__tpeForgeHook) {
   api.__tpeForgeHook = true;
   const original = api.fetchApi;
   api.fetchApi = async function (route, options = {}) {
+    let transform = false;
     try {
       const path = typeof route === "string" ? route.split("?")[0] : "";
       if (path === FORGE_ROUTE && String(options?.method || "").toUpperCase() === "POST" && typeof options.body === "string") {
         options = await augmentForge(options);
+        transform = Boolean(options.__tpeTransform);
+        delete options.__tpeTransform;
       }
     } catch (e) { console.warn("[TPE H3] Forge hook skipped:", e); }
-    return original.call(this, route, options);
+    const res = await original.call(this, route, options);
+    if (transform) checkForgeDraft(res);
+    return res;
   };
 }
 

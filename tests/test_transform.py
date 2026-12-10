@@ -122,3 +122,54 @@ def test_rules_ask_for_movement_wider_shots_and_real_pain():
     assert "She is never standing still" in block       # she stood like a statue
     assert "It is real and it hurts" in block
     assert "no words" in block                          # pain sounds, not gibberish speech
+
+
+# A real Forge draft (Dec 2026): shots 3-6 are copies and the change never finishes.
+LOOPED = """detailed_description: Handheld.
+
+[Shot 1] The shot begins from <Subject 1>. The woman stands facing forward, hands at her sides, fingers slightly curled. She blinks once, then the change hits: her body jerks forward as if struck, her knees buckle, and she catches herself on the floor. A sharp crack echoes as her spine shifts. Her black dress pulls taut at the shoulders, the beaded collar stretching, and the fabric begins to thin along her left shoulder — the first point of conversion. The camera jolts with her stumble, handheld and close, framing her chest-up as her face begins to reshape. Her eyes widen slightly, her jawline tightens, and the platinum blonde hair at her temples starts to rise from the roots.
+
+[Shot 2] At 00:05.000, the camera cuts to a medium shot as she staggers back up, her hands gripping her sides. The dress has converted to a narrow band across her torso — the fabric is now thinner, and the beaded collar is pulling tight. Her shoulders have reshaped, her collarbones more defined, and her jawline is starting to reshape under unbroken skin. Her hair lengthens strand by strand, and her eyes are still light blue. She gasps, a sharp cry cutting through the air. The camera pulls back slightly to show her full body, her dress clinging as the transformation continues. The choker is not yet visible, but her neck is elongating.
+
+[Shot 3] At 00:09.000, the camera cuts to a medium-wide shot as she doubles over again, her hands pushing against her hips. The dress has converted fully to a narrow band across her torso, and the beaded collar is now gone. Her shoulders have reshaped, her collarbones more defined, and her jawline is starting to reshape under unbroken skin. Her hair lengthens strand by strand, and her eyes are still light blue. She gasps, a sharp cry cutting through the air. The camera pulls back slightly to show her full body, her dress clinging as the transformation continues. The choker is not yet visible, but her neck is elongating.
+
+[Shot 4] At 00:13.000, the camera cuts to a medium shot as she staggers back up, her hands gripping her sides. The dress has converted to a narrow band across her torso — the fabric is now thinner, and the beaded collar is pulling tight. Her shoulders have reshaped, her collarbones more defined, and her jawline is starting to reshape under unbroken skin. Her hair lengthens strand by strand, and her eyes are still light blue. She gasps, a sharp cry cutting through the air. The camera pulls back slightly to show her full body, her dress clinging as the transformation continues. The choker is not yet visible, but her neck is elongating.
+
+[Shot 5] At 00:17.000, the camera cuts to a medium shot as she staggers back up, her hands gripping her sides. The dress has converted to a narrow band across her torso — the fabric is now thinner, and the beaded collar is pulling tight. Her shoulders have reshaped, her collarbones more defined, and her jawline is starting to reshape under unbroken skin. Her hair lengthens strand by strand, and her eyes are still light blue. She gasps, a sharp cry cutting through the air. The camera pulls back slightly to show her full body, her dress clinging as the transformation continues. The choker is not yet visible, but her neck is elongating.
+
+[Shot 6] At 00:18.500, the camera cuts to a medium shot as she staggers back up, her hands gripping her sides. The dress has converted to a narrow band across her torso — the fabric is now thinner, and the beaded collar is pulling tight. Her shoulders have reshaped, her collarbones more defined, and her jawline is starting to reshape under unbroken skin. Her hair lengthens strand by strand, and her eyes are still light blue. She gasps, a sharp cry cutting through the air. The camera pulls back slightly to show her full body, her dress clinging as the transformation continues. The choker is not yet visible, but her neck is elongating.
+
+overall_soundscape: A sharp cry."""
+
+FINISHED = """detailed_description: Handheld.
+[Shot 1] An extreme close-up on her cuff as the first surge hits and the weave strains.
+[Shot 2] At 00:03.500, a medium shot: her torso converts while she doubles over against the wall.
+[Shot 3] At 00:06.500, a medium-wide shot: her face reshapes; the change is complete and halts there.
+overall_soundscape: A crack."""
+
+
+def test_check_flags_a_looped_unfinished_draft():
+    warnings = transform.check_prompt(LOOPED)
+    assert any("repeated itself" in w and "3" in w for w in warnings)
+    assert any("never finishes" in w for w in warnings)
+
+
+def test_check_passes_a_good_draft():
+    assert transform.check_prompt(FINISHED) == []
+    assert transform.check_prompt("no shots here") == []
+
+
+def test_stage_plan_has_one_target_per_shot_and_finishes_early():
+    plan = transform.stage_plan(20, 4, person_change=True)
+    assert plan.count("[Shot ") == 4
+    assert "at 00:05.000" in plan and "at 00:15.000" in plan
+    assert "by 00:18.500 it is complete" in plan
+    clothes = transform.stage_plan(10, 3, person_change=False)
+    assert "by 00:08.500 it is complete" in clothes and "face" not in clothes
+
+
+def test_auto_shots_get_a_fixed_count():
+    prep = transform.prepare_forge("Sara transforms into Jaz", [SARA, JAS], 20, "Auto")
+    assert prep["shots_set"] == 4 and prep["stage_plan"].count("[Shot ") == 4
+    picked = transform.prepare_forge("Sara transforms into Jaz", [SARA, JAS], 10, 3)
+    assert picked["shots_set"] is None and picked["stage_plan"].count("[Shot ") == 3
