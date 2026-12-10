@@ -287,12 +287,15 @@ async function augmentForge(options) {
   const hasShots = Array.isArray(body.shot_briefs) && body.shot_briefs.some(s => String(s || "").trim());
   if (!idea && !hasShots) return options; // an empty continuation idea means "continue naturally" - leave it
   const lookNode = graphNodes().find(n => isType(n, LOOK) && (n.mode ?? 0) === 0 && USE_FORGE.includes(W(n, "use_in")?.value));
-  const r = await call("/tpe_h3/look/compose", { settings: lookNode ? lookSettings(lookNode) : {}, brief: idea });
+  const shotBriefs = Array.isArray(body.shot_briefs) ? body.shot_briefs.map(s => String(s || "")) : [];
+  const r = await call("/tpe_h3/look/compose", { settings: lookNode ? lookSettings(lookNode) : {}, brief: idea, shot_briefs: shotBriefs });
   const parts = [];
   if (r.forge_block) parts.push(r.forge_block);
+  if (r.transform_block) parts.push(r.transform_block);
   parts.push(r.rule);
   body.brief = [idea, ...parts].filter(Boolean).join("\n\n");
   if (r.forge_block) toast("info", "🎬 Look & Camera sent to Forge", r.matched?.length ? `Style: ${r.matched.join(", ")}` : "");
+  if (r.transform_block) toast("info", "🧬 Transformation rules sent to Forge", "Tip: crop the face picture so the old outfit is not in it.");
   return { ...options, body: JSON.stringify(body) };
 }
 

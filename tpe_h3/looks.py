@@ -7,6 +7,7 @@ import re
 import unicodedata
 
 from . import looks_data as D
+from . import transform
 from .common import log, read_json, store_dir
 
 APPLY_FORGE = "Prompt Forge drafts"
@@ -134,10 +135,11 @@ def merge(refs: list[dict]) -> dict:
     return fields
 
 
-def compose(settings: dict, brief: str = "") -> dict:
+def compose(settings: dict, brief: str = "", shot_briefs: list | None = None) -> dict:
     """Build the look.
 
     settings: the node's widget values. brief: a Prompt Forge idea to scan for style names.
+    shot_briefs: Forge's per-shot boxes, scanned (with the idea) for a transformation.
     """
     settings = settings or {}
     refs = []
@@ -186,6 +188,8 @@ def compose(settings: dict, brief: str = "") -> dict:
         forge = (forge + " " if forge else "") + (
             f"Also match the look of this style reference, described in concrete visual terms rather than by "
             f"name: {unknown}.")
+    shots = [str(s) for s in (shot_briefs or []) if isinstance(s, str)]
+    transform_block = transform.forge_block(brief, *shots) if (brief or shots) else ""
     return {
         "text": text,
         "style": " ".join(style),
@@ -195,6 +199,7 @@ def compose(settings: dict, brief: str = "") -> dict:
         "forge_block": forge,
         "rule": FORGE_RULE,
         "edited": bool(edited),
+        "transform_block": transform_block,
     }
 
 

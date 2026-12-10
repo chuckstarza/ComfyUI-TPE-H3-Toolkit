@@ -57,6 +57,18 @@ motion_booster = -
 - Add your own looks in `ComfyUI/user/tpe_h3/looks_custom.json` (a JSON list, same keys as `tpe_h3/looks_data.py`).
 - **Thinking models (Qwen3.8-27B and other Qwen3.x hybrids).** These think before answering by default. Through Forge's local GGUF loader that thinking used up the whole answer allowance, so Forge reported *"no ===SEGMENT: markers"*. The toolkit switches thinking off for models whose chat template supports it (the same thing Forge already does for Ollama). Set `TPE_ALLOW_LLM_THINKING=1` to keep thinking on.
 
+## Transformations in Prompt Forge
+
+When a Forge idea (or a shot box) has someone's clothing, look or material changing on screen — *"her shirt transforms into…"*, *"his suit turns into armour"*, *"her outfit changes"*, *"Look A … Look B"* — the toolkit adds transformation rules to the brief (a 🧬 toast says so). Without them the writer tends to produce a cross-fade (a wash) or a jump between looks (a snap). With them it writes the change as a line moving through the material:
+
+- one starting point with a cause in the scene, never everywhere at once
+- three zones each time the line is shown: the old material ahead of it, a band where it breaks down and loses its thickness, only the new material behind it
+- the outline narrowing behind the line, so the new look replaces the old one instead of sitting on top
+- at most two areas described in detail; fastenings sink; edges and hems last; a named point where it halts
+- progress restated at every cut, an extreme close-up first, a physical struggle that fails, and a sound for the change
+
+Type *transformation* anywhere in the idea to force the rules on. Set `TPE_TRANSFORM_RULES=0` in the template's environment to switch them off. For the best result, crop the face picture so the outfit being replaced is not in it — a picture beats any text.
+
 ## Face fidelity in wide shots — what helps most
 
 1. **Resolution.** H3's native size is a 768 px short side (~1 MP). At 480p a head in a wide shot is a few dozen pixels — no model can draw a face there. Use *Native (ShortEdge 768px)* in the Director for wide shots.

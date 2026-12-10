@@ -94,7 +94,9 @@ def register() -> None:
     async def compose(request):
         data = await body(request)
         try:
-            return web.json_response(looks.compose(data.get("settings") or {}, str(data.get("brief") or "")))
+            shots = data.get("shot_briefs")
+            return web.json_response(looks.compose(data.get("settings") or {}, str(data.get("brief") or ""),
+                                                   shots if isinstance(shots, list) else None))
         except Exception as exc:
             return web.json_response({"error": str(exc)}, status=500)
 
