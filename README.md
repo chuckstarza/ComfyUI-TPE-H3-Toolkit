@@ -61,7 +61,9 @@ motion_booster = -
 
 When a Forge idea (or a shot box) has someone's clothing, look or material changing on screen — *"her shirt transforms into…"*, *"his suit turns into armour"*, *"her outfit changes"*, *"Look A … Look B"* — the toolkit adds transformation rules to the brief (a 🧬 toast says so). Without them the writer tends to produce a cross-fade (a wash) or a jump between looks (a snap). With them the writer is told to describe:
 
-- one starting point with a cause in the scene, moving in surges with a visible cost to the body each time — never a line passing over her like a scan
+- a sudden start at one point, mid-action, moving in violent surges that throw her whole body (doubling over, staggering, knees buckling) — never a line passing over a figure standing still
+- a change that is real and hurts: bones cracking under the skin, muscles spasming, sweat, shaking hands, cries and gasps (no gore unless the idea asks)
+- one close-up to open, then medium and wider shots with a handheld camera that reacts to her
 - the body reacting just ahead of the change, and the old material straining before it converts; behind it only the new material, with the outline narrower
 - hair, face and body changes as living tissue: colour rising from the roots, features reshaping under unbroken skin, tattoos darkening up from beneath, the face last
 - a new stage in every shot (no repeated shots), an extreme close-up first, and the change finished with time to spare: the last shot names every part of the end look in the reference's own words

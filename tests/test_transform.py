@@ -50,7 +50,7 @@ def test_can_be_switched_off(monkeypatch):
 
 def test_block_is_compact_and_clean():
     block = transform.FORGE_BLOCK
-    assert len(block) < 5000  # it rides along in every transformation brief, on an 8B model's context
+    assert len(block) < 5600  # it rides along in every transformation brief, on an 8B model's context
     assert "quietly" not in block.lower()
     for name in ("Picture 1", "<Subject", "===SEGMENT"):  # the Forge's own format rules decide these
         assert name not in block
@@ -114,3 +114,11 @@ def test_rules_cover_invention_pacing_and_opaque_lace():
     assert "Add no garment, part of a garment" in block
     assert "no shot longer than about a third of the clip" in block
     assert "lined and opaque" in block
+
+
+def test_rules_ask_for_movement_wider_shots_and_real_pain():
+    block = transform.FORGE_BLOCK
+    assert "Only the first shot is a close-up" in block  # it was nearly all close-ups
+    assert "She is never standing still" in block       # she stood like a statue
+    assert "It is real and it hurts" in block
+    assert "no words" in block                          # pain sounds, not gibberish speech
