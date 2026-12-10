@@ -3,8 +3,11 @@
 When a Forge idea has a person's clothing, look or material changing on screen, the
 Forge hook adds these rules to the brief. Without them the writer reaches for "she
 transforms into..." and H3 renders a cross-fade (a wash) or a jump between looks (a
-snap). The rules make the writer describe the change as a line moving through the
-material, which H3 can actually draw.
+snap). The rules make the writer describe the change as something H3 can draw: a
+change travelling from one point in surges, the body reacting ahead of it, the old
+material resisting before it converts, a new stage in every shot, and hands that are
+placed in frame instead of appearing from nowhere. Whole-person changes (hair, face,
+body) are covered too.
 
 Detection is by wording: "transforms", "turns into", "her outfit changes", "Look A ...
 Look B" and the like. Type "transformation" anywhere in the idea to force it.
@@ -28,19 +31,23 @@ _DETECT = re.compile(
     re.S,
 )
 
-FORGE_BLOCK = """Transformation rules - this clip shows a person's clothing, look or material changing on screen. Write the change like this:
-1. The change is a visible line that travels through the material from ONE named starting point with a cause in the scene (she touches a panel, so it starts at the cuff touching the glass). It never starts everywhere at once and is never a cross-dissolve.
-2. Each time the line is shown, write three zones in one sentence: ahead of the line, the old material named with its texture; at the line, a narrow band where it breaks down (the weave closes, the cloth loses half its thickness and draws tight to the body); behind the line, only the new material, with nothing beneath it.
-3. Behind the line the outline narrows: the new material replaces the old one and never sits on top of it.
-4. Describe at most two areas of the change in detail, on different parts of the body (for example the forearm, then the chest). Say once where every other piece goes: what grows out from a converted edge, and what thins and draws back into the new edges.
-5. Buttons, zips and other fastenings sink one by one and the surface closes flush over each. Edges, hems and trims convert last. Name where the change stops and write that it halts there.
-6. The person stays clothed throughout, with no unclothed stage. Ahead of the line only the old look shows, behind it only the new one: the two are never worn together.
-7. At every cut, say how far the change has got, with this clip's own materials, for example: "her right arm is already black leather to the elbow, exactly as at the end of the previous shot; the rest of her is still in the grey t-shirt."
-8. Open on an extreme close-up of the change at its smallest scale (a cuff, a button), never on a wide shot. Give every shot a slight handheld drift.
-9. Give the person one physical thing to try twice and fail at, and show how it fails (fingers slide off, knuckles whiten). End on things stopping: the pull stops, the shoulders drop, the breathing slows. Write the face and the body, never emotion words.
-10. The line looks the way the idea's world works. Sci-fi: a hairline band of cold cyan light with a fine grid of brighter points. Magic: a thin seam of warm gold light shedding a few drifting sparks. Otherwise, what the idea describes. In the soundscape it has a source too: a tone that rises as the line advances, a dry static hiss at the line, a snap as each section sets, a small tick for each fastening, plus the person's breath.
-11. Where the mode has subject definitions, the old look and the new look are separate subjects, and the person's own subject holds only face, skin, hair and build.
-12. For the change itself never write: transform, morph, dissolve, fade, blend, melt, flow, spread over, climb, coat, bleed, wash over. Write: converts, sets, sinks, thins, draws up, grows from an edge, advances."""
+FORGE_BLOCK = """Transformation rules - this clip shows a person changing on screen (clothing, look or body). Use these ideas in your own words for this clip; never copy a sentence from these rules, and never repeat one of your own sentences in a later shot.
+HOW THE CHANGE MOVES
+1. It starts at ONE named point with a cause in the scene and travels outward from there. Never everywhere at once, never a cross-dissolve, never a line passing over her like a scan.
+2. It moves in surges, not a steady sweep: a surge on a breath or a heartbeat, a stall, then the next surge. Every surge costs the body something visible: a flinch, the jaw clenching, the fingers locking rigid, a breath caught and held.
+3. The body reacts before the change arrives: just ahead of it, goosebumps rise, the skin flushes, tendons stand out, and the clothes pull tight as the body under them shifts.
+4. Old material resists before it gives: the weave stretches, threads pop one by one, a seam strains. Then, in a narrow band, it converts: the cloth loses half its thickness and draws tight to the body. Behind that band there is only the new material, nothing beneath it, and the outline is narrower. Buttons and fastenings sink and the surface closes flush over each. Edges and hems go last.
+5. Hair, face and body changes are living tissue (no blood, torn skin or decay unless the idea asks for horror): hair colour rises from the roots outward and the hair lengthens strand by strand; the jaw, cheekbones and shoulders reshape under unbroken skin one feature at a time, with a visible strain and release; skin tone shifts from beneath like a flush; marks and tattoos darken up from under the skin, faint at first. The face changes last, the eyes last of all.
+6. She stays clothed throughout, with no unclothed stage. The change looks the way the idea's world works. Sci-fi: a hairline band of cold cyan light with a fine grid of brighter points. Magic: a thin seam of warm gold light with a few drifting sparks. Otherwise, what the idea describes.
+SHOTS
+7. Every shot is a new stage: the change is further on than at the end of the shot before, on a part of the body not yet shown in detail. Begin each later shot by saying how far it has got, in this clip's own words: which parts are already changed, exactly as at the end of the previous shot, and which are still as they were.
+8. Open on an extreme close-up of the change at its smallest scale. In the last shot, name where the change stops and say it halts there; then things stop: her pull stops, her shoulders drop, her breathing slows.
+9. Nothing appears from nowhere. At the start of every shot, say where each of her hands is and what it rests on or holds. In a close-up only what is already in frame may act; anything that enters is described entering, from a named side of the frame.
+10. Exactly one person is in frame. When she becomes someone else, the second reference is never a second person in the scene: it is only what she ends up looking like, and none of it appears until the change produces it on her body.
+11. She tries one physical thing twice and it fails in a way you can see (her fingers slide off, her grip slips). Write the face and the body, never emotion words.
+SOUND AND WORDING
+12. Sound comes a beat before each surge is seen: a creak of stretching fabric, a crackle under the skin, a soft click of cartilage for body changes, her breath catching, plus the world's sound for the change (a rising tone, a static hiss).
+13. Where the mode has subject definitions, the old look and the new look are separate subjects. For the change itself never write: transform, morph, dissolve, fade, blend, melt, flow, spread over, climb, coat, bleed, wash over."""
 
 
 def enabled() -> bool:

@@ -50,7 +50,15 @@ def test_can_be_switched_off(monkeypatch):
 
 def test_block_is_compact_and_clean():
     block = transform.FORGE_BLOCK
-    assert len(block) < 3500  # it rides along in every transformation brief, on an 8B model's context
+    assert len(block) < 4500  # it rides along in every transformation brief, on an 8B model's context
     assert "quietly" not in block.lower()
     for name in ("Picture 1", "<Subject", "===SEGMENT"):  # the Forge's own format rules decide these
         assert name not in block
+
+
+def test_block_covers_the_failures_seen_in_use():
+    block = transform.FORGE_BLOCK
+    assert "surges" in block                      # a line passing over her read as a scan, not a change
+    assert "Nothing appears from nowhere" in block  # hands appearing out of thin air
+    assert "Exactly one person is in frame" in block  # the second reference rendered as a second woman
+    assert "never repeat one of your own sentences" in block  # the 8B looped the same shot

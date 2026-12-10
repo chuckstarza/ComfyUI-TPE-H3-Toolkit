@@ -59,13 +59,13 @@ motion_booster = -
 
 ## Transformations in Prompt Forge
 
-When a Forge idea (or a shot box) has someone's clothing, look or material changing on screen — *"her shirt transforms into…"*, *"his suit turns into armour"*, *"her outfit changes"*, *"Look A … Look B"* — the toolkit adds transformation rules to the brief (a 🧬 toast says so). Without them the writer tends to produce a cross-fade (a wash) or a jump between looks (a snap). With them it writes the change as a line moving through the material:
+When a Forge idea (or a shot box) has someone's clothing, look or material changing on screen — *"her shirt transforms into…"*, *"his suit turns into armour"*, *"her outfit changes"*, *"Look A … Look B"* — the toolkit adds transformation rules to the brief (a 🧬 toast says so). Without them the writer tends to produce a cross-fade (a wash) or a jump between looks (a snap). With them the writer is told to describe:
 
-- one starting point with a cause in the scene, never everywhere at once
-- three zones each time the line is shown: the old material ahead of it, a band where it breaks down and loses its thickness, only the new material behind it
-- the outline narrowing behind the line, so the new look replaces the old one instead of sitting on top
-- at most two areas described in detail; fastenings sink; edges and hems last; a named point where it halts
-- progress restated at every cut, an extreme close-up first, a physical struggle that fails, and a sound for the change
+- one starting point with a cause in the scene, moving in surges with a visible cost to the body each time — never a line passing over her like a scan
+- the body reacting just ahead of the change, and the old material straining before it converts; behind it only the new material, with the outline narrower
+- hair, face and body changes as living tissue: colour rising from the roots, features reshaping under unbroken skin, tattoos darkening up from beneath, the face last
+- a new stage in every shot (no repeated shots), an extreme close-up first and a named point where it halts
+- hands placed in frame at the start of each shot so nothing appears from nowhere, and only one person in frame when she becomes someone else
 
 Type *transformation* anywhere in the idea to force the rules on. Set `TPE_TRANSFORM_RULES=0` in the template's environment to switch them off. For the best result, crop the face picture so the outfit being replaced is not in it — a picture beats any text.
 
