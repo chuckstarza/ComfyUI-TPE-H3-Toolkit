@@ -99,7 +99,8 @@ def register() -> None:
             result = looks.compose(data.get("settings") or {}, brief, shots if isinstance(shots, list) else None)
             if result.get("transform_block"):
                 result.update(transform.prepare_forge(brief, data.get("references"), data.get("duration"),
-                                                      data.get("shots")))
+                                                      data.get("shots"), shots if isinstance(shots, list) else None,
+                                                      data.get("cast")))
             return web.json_response(result)
         except Exception as exc:
             return web.json_response({"error": str(exc)}, status=500)

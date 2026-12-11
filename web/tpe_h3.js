@@ -291,10 +291,11 @@ async function augmentForge(options) {
   const refs = Array.isArray(body.references) ? body.references : [];
   const refSummary = refs.map(x => ({ kind: x?.kind, easy_role: x?.easy_role, picture_kinds: x?.picture_kinds, who: x?.who, keep: x?.keep, instructions: x?.instructions }));
   const r = await call("/tpe_h3/look/compose", { settings: lookNode ? lookSettings(lookNode) : {}, brief: idea, shot_briefs: shotBriefs,
-    references: refSummary, duration: body.duration, shots: body.shots });
+    references: refSummary, duration: body.duration, shots: body.shots, cast: body.cast });
   const parts = [];
   if (r.forge_block) parts.push(r.forge_block);
   if (r.names_line) parts.push(r.names_line);
+  if (r.difference_line) parts.push(r.difference_line);
   if (r.transform_block) parts.push(r.transform_block);
   if (r.stage_plan) parts.push(r.stage_plan);
   // Shots left on Auto: a transformation needs a fixed count for its stage plan.

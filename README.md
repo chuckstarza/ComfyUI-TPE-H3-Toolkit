@@ -59,7 +59,7 @@ motion_booster = -
 
 ## Transformations in Prompt Forge
 
-When a Forge idea (or a shot box) has someone's clothing, look or material changing on screen — *"her shirt transforms into…"*, *"his suit turns into armour"*, *"her outfit changes"*, *"Look A … Look B"* — the toolkit adds transformation rules to the brief (a 🧬 toast says so). Without them the writer tends to produce a cross-fade (a wash) or a jump between looks (a snap). With them the writer is told to describe:
+When a Forge idea (or a shot box) has someone's clothing, look or material changing on screen — *"her shirt transforms into…"*, *"his suit turns into armour"*, *"her outfit changes"*, *"Look A … Look B"* — the toolkit adds transformation rules to the brief (a 🧬 toast says so). Without them the writer tends to produce a cross-fade (a wash) or a jump between looks (a snap). The rules are built for each idea: a core that fits any change, plus a part for each kind of change the idea describes — clothes, body and face, turning into a material (stone, metal, glass, ice…), growing creature anatomy (fur, claws, horns, a tail…), or ageing — and the tone it asks for: *painful/scary/horror* gives violent surges and cries, *graceful/beautiful/serene* gives a gentle, wondering change, anything else a physical, involuntary one. Blood and torn skin only appear if the idea asks for gore. With them the writer is told to describe:
 
 - a sudden start at one point, mid-action, moving in violent surges that throw her whole body (doubling over, staggering, knees buckling) — never a line passing over a figure standing still
 - a change that is real and hurts: bones cracking under the skin, muscles spasming, sweat, shaking hands, cries and gasps (no gore unless the idea asks)
